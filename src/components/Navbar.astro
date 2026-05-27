@@ -1,0 +1,88 @@
+---
+import LanguageToggle from './LanguageToggle.astro';
+
+type Lang = 'en' | 'zh';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const basePath = `/${lang}`;
+const normalizedPath = currentPath.endsWith('/') && currentPath !== '/'
+  ? currentPath.slice(0, -1)
+  : currentPath;
+
+const labels = {
+  en: {
+    home: 'Home',
+    events: 'Events',
+    technology: 'Technology',
+    about: 'About Us',
+    join: 'Join Us',
+    sponsorship: 'Sponsorship',
+    faqs: 'FAQs',
+    contact: 'Contact Us',
+  },
+  zh: {
+    home: '主页',
+    events: '活动',
+    technology: '技术',
+    about: '关于我们',
+    join: '加入我们',
+    sponsorship: '赞助',
+    faqs: '常见问题',
+    contact: '联系我们',
+  },
+} as const;
+
+const navItems = [
+  { label: labels[lang].home, href: basePath },
+  { label: labels[lang].events, href: `${basePath}/events` },
+  { label: labels[lang].technology, href: `${basePath}/technology` },
+  { label: labels[lang].about, href: `${basePath}/about` },
+  { label: labels[lang].join, href: `${basePath}/join-us` },
+  { label: labels[lang].sponsorship, href: `${basePath}/sponsorship` },
+  { label: labels[lang].faqs, href: `${basePath}/faqs` },
+  { label: labels[lang].contact, href: `${basePath}#contact` },
+];
+---
+
+<header class="border-b border-zinc-800 bg-zinc-950 text-zinc-100">
+  <nav class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <a href={basePath} class="text-base font-semibold tracking-wide text-white">
+        NUS Calibur Robotics
+      </a>
+      <div class="flex flex-wrap items-center gap-2">
+        {
+          navItems.map((item) => {
+            const itemPath = item.href.split('#')[0];
+            const isActive = item.href.includes('#')
+              ? false
+              : itemPath === basePath
+                ? normalizedPath === basePath
+                : normalizedPath === itemPath;
+
+            return (
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-zinc-950',
+                  isActive
+                    ? 'bg-zinc-800 text-white'
+                    : 'text-zinc-300 hover:bg-zinc-900 hover:text-white',
+                ]}
+              >
+                {item.label}
+              </a>
+            );
+          })
+        }
+        <LanguageToggle lang={lang} currentPath={currentPath} />
+      </div>
+    </div>
+  </nav>
+</header>

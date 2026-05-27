@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+type Lang = 'en' | 'zh';
+type PageSlug = 'events' | 'technology' | 'about' | 'join-us' | 'sponsorship' | 'faqs';
+
+const titles: Record<Lang, Record<PageSlug, string>> = {
+  en: {
+    events: 'Events',
+    technology: 'Technology',
+    about: 'About Us',
+    'join-us': 'Join Us',
+    sponsorship: 'Sponsorship',
+    faqs: 'FAQs',
+  },
+  zh: {
+    events: '活动',
+    technology: '技术',
+    about: '关于我们',
+    'join-us': '加入我们',
+    sponsorship: '赞助',
+    faqs: '常见问题',
+  },
+};
+
+const placeholder: Record<Lang, string> = {
+  en: 'Content coming soon.',
+  zh: '内容即将推出。',
+};
+
+export function getStaticPaths() {
+  const languages: Lang[] = ['en', 'zh'];
+  const slugs: PageSlug[] = ['events', 'technology', 'about', 'join-us', 'sponsorship', 'faqs'];
+
+  return languages.flatMap((lang) =>
+    slugs.map((page) => ({
+      params: { lang, page },
+    }))
+  );
+}
+
+const { lang, page } = Astro.params as { lang: Lang; page: PageSlug };
+---
+
+<BaseLayout title={titles[lang][page]} lang={lang}>
+  <section class="py-10">
+    <h1 class="text-4xl font-semibold text-zinc-950">{titles[lang][page]}</h1>
+    <p class="mt-4 text-lg text-zinc-700">{placeholder[lang]}</p>
+  </section>
+</BaseLayout>

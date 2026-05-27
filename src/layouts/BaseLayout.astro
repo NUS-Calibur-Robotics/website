@@ -1,0 +1,43 @@
+---
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+type Lang = 'en' | 'zh';
+
+interface Props {
+  title: string;
+  lang: Lang;
+  description?: string;
+  currentPath?: string;
+}
+
+const {
+  title,
+  lang,
+  description = 'NUS Calibur Robotics is a student-led robotics team from the National University of Singapore.',
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+
+const pageTitle = `${title} | NUS Calibur Robotics`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+  </head>
+  <body class="min-h-screen bg-zinc-50 font-sans text-zinc-950 antialiased">
+    <Navbar lang={lang} currentPath={currentPath} />
+    <main class="mx-auto flex min-h-[calc(100vh-9rem)] w-full max-w-6xl flex-col px-4 py-12 sm:px-6 lg:px-8">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

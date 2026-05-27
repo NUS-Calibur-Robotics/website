@@ -1,0 +1,25 @@
+---
+type Lang = 'en' | 'zh';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const nextLang = lang === 'en' ? 'zh' : 'en';
+const normalizedPath = currentPath.endsWith('/') && currentPath !== '/'
+  ? currentPath.slice(0, -1)
+  : currentPath;
+const nextPath = normalizedPath.startsWith(`/${lang}`)
+  ? normalizedPath.replace(`/${lang}`, `/${nextLang}`)
+  : `/${nextLang}`;
+const label = lang === 'en' ? '中文' : 'English';
+---
+
+<a
+  href={nextPath}
+  class="inline-flex min-h-10 items-center justify-center rounded-md border border-zinc-600 px-3 text-sm font-medium text-zinc-100 transition hover:border-zinc-300 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-zinc-950"
+>
+  {label}
+</a>
