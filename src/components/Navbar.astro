@@ -47,42 +47,237 @@ const navItems = [
   { label: labels[lang].faqs, href: `${basePath}/faqs` },
   { label: labels[lang].contact, href: `${basePath}#contact` },
 ];
+
+const getIsActive = (href: string) => {
+  const itemPath = href.split('#')[0];
+
+  if (href.includes('#')) {
+    return false;
+  }
+
+  return itemPath === basePath
+    ? normalizedPath === basePath
+    : normalizedPath === itemPath;
+};
 ---
 
-<header class="border-b border-zinc-800 bg-zinc-950 text-zinc-100">
-  <nav class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 lg:px-8">
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-      <a href={basePath} class="text-base font-semibold tracking-wide text-white">
-        NUS Calibur Robotics
-      </a>
-      <div class="flex flex-wrap items-center gap-2">
-        {
-          navItems.map((item) => {
-            const itemPath = item.href.split('#')[0];
-            const isActive = item.href.includes('#')
-              ? false
-              : itemPath === basePath
-                ? normalizedPath === basePath
-                : normalizedPath === itemPath;
+<header class="relative z-[60] border-b border-zinc-800 bg-zinc-950 text-zinc-100">
+  <nav class="mx-auto flex min-h-16 max-w-6xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <button
+      type="button"
+      class="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-zinc-100 transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-zinc-950 xl:hidden"
+      aria-label="Open navigation menu"
+      aria-controls="site-navigation-drawer"
+      aria-expanded="false"
+      data-nav-open
+    >
+      <span class="sr-only">Open navigation menu</span>
+      <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M4 7h16M4 12h16M4 17h16"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
 
-            return (
-              <a
-                href={item.href}
-                aria-current={isActive ? 'page' : undefined}
-                class:list={[
-                  'inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-zinc-950',
-                  isActive
-                    ? 'bg-zinc-800 text-white'
-                    : 'text-zinc-300 hover:bg-zinc-900 hover:text-white',
-                ]}
-              >
-                {item.label}
-              </a>
-            );
-          })
-        }
-        <LanguageToggle lang={lang} currentPath={currentPath} />
-      </div>
+    <a href={basePath} class="min-w-0 flex-1 truncate text-base font-semibold tracking-wide text-white xl:flex-none">
+      NUS Calibur Robotics
+    </a>
+
+    <div class="hidden min-w-0 flex-1 items-center justify-end gap-1 xl:flex">
+      {
+        navItems.map((item) => {
+          const isActive = getIsActive(item.href);
+
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'inline-flex min-h-10 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-zinc-950',
+                isActive
+                  ? 'bg-zinc-800 text-white'
+                  : 'text-zinc-300 hover:bg-zinc-900 hover:text-white',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </div>
+
+    <div class="ml-auto shrink-0">
+      <LanguageToggle lang={lang} currentPath={currentPath} />
     </div>
   </nav>
 </header>
+
+<div
+  class="pointer-events-none fixed inset-0 z-40 bg-zinc-950/55 opacity-0 transition-opacity duration-200"
+  data-nav-overlay
+  hidden
+></div>
+
+<aside
+  id="site-navigation-drawer"
+  class="fixed inset-y-0 left-0 z-[70] flex w-[80vw] max-w-[380px] -translate-x-full flex-col bg-zinc-950 text-zinc-100 shadow-2xl transition-transform duration-300 ease-out sm:w-[360px]"
+  aria-label="Main navigation"
+  aria-hidden="true"
+  inert
+  data-nav-drawer
+>
+  <div class="flex min-h-16 items-center gap-3 border-b border-zinc-800 px-4 py-3">
+    <button
+      type="button"
+      class="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-zinc-100 transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-zinc-950"
+      aria-label="Close navigation menu"
+      data-nav-close
+    >
+      <span class="sr-only">Close navigation menu</span>
+      <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M6 6l12 12M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+
+    <a href={basePath} class="min-w-0 truncate text-base font-semibold tracking-wide text-white" data-nav-link>
+      NUS Calibur Robotics
+    </a>
+  </div>
+
+  <div class="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-5">
+    {
+      navItems.map((item) => {
+        const isActive = getIsActive(item.href);
+
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            data-nav-link
+            class:list={[
+              'flex min-h-12 items-center rounded-md px-3 text-base font-medium transition focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-zinc-950',
+              isActive
+                ? 'bg-zinc-800 text-white'
+                : 'text-zinc-300 hover:bg-zinc-900 hover:text-white',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })
+    }
+  </div>
+</aside>
+
+<script>
+  const openButton = document.querySelector<HTMLButtonElement>('[data-nav-open]');
+  const closeButton = document.querySelector<HTMLButtonElement>('[data-nav-close]');
+  const drawer = document.querySelector<HTMLElement>('[data-nav-drawer]');
+  const overlay = document.querySelector<HTMLElement>('[data-nav-overlay]');
+  const drawerLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]');
+  let lastFocusedElement: HTMLElement | null = null;
+
+  const focusableSelector = [
+    'a[href]',
+    'button:not([disabled])',
+    'textarea:not([disabled])',
+    'input:not([disabled])',
+    'select:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])',
+  ].join(',');
+
+  const getFocusableElements = () => {
+    if (!drawer) {
+      return [];
+    }
+
+    return Array.from(drawer.querySelectorAll<HTMLElement>(focusableSelector)).filter(
+      (element) => !element.hasAttribute('disabled') && element.tabIndex !== -1
+    );
+  };
+
+  const setDrawerOpen = (isOpen: boolean) => {
+    if (!openButton || !drawer || !overlay) {
+      return;
+    }
+
+    openButton.setAttribute('aria-expanded', String(isOpen));
+    drawer.setAttribute('aria-hidden', String(!isOpen));
+    drawer.inert = !isOpen;
+    drawer.classList.toggle('-translate-x-full', !isOpen);
+    drawer.classList.toggle('translate-x-0', isOpen);
+    overlay.hidden = false;
+    overlay.classList.toggle('pointer-events-none', !isOpen);
+    overlay.classList.toggle('opacity-0', !isOpen);
+    overlay.classList.toggle('opacity-100', isOpen);
+    document.documentElement.classList.toggle('overflow-hidden', isOpen);
+
+    if (isOpen) {
+      lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      closeButton?.focus();
+      return;
+    }
+
+    window.setTimeout(() => {
+      if (overlay && openButton.getAttribute('aria-expanded') === 'false') {
+        overlay.hidden = true;
+      }
+    }, 200);
+
+    lastFocusedElement?.focus();
+  };
+
+  openButton?.addEventListener('click', () => setDrawerOpen(true));
+  closeButton?.addEventListener('click', () => setDrawerOpen(false));
+  overlay?.addEventListener('click', () => setDrawerOpen(false));
+
+  drawerLinks.forEach((link) => {
+    link.addEventListener('click', () => setDrawerOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (openButton?.getAttribute('aria-expanded') !== 'true') {
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setDrawerOpen(false);
+      return;
+    }
+
+    if (event.key !== 'Tab') {
+      return;
+    }
+
+    const focusableElements = getFocusableElements();
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    if (!firstElement || !lastElement) {
+      return;
+    }
+
+    if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault();
+      lastElement.focus();
+    } else if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault();
+      firstElement.focus();
+    }
+  });
+
+  window.matchMedia('(min-width: 1280px)').addEventListener('change', (event) => {
+    if (event.matches) {
+      setDrawerOpen(false);
+    }
+  });
+</script>
